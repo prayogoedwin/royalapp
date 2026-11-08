@@ -5,7 +5,9 @@ namespace App\Models;
 use App\Support\GoogleMapsLink;
 use App\Support\UploadPath;
 use App\Support\WhatsAppLink;
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -62,6 +64,13 @@ class Order extends Model
         'foto_bukti_pembayaran',
         'foto_bukti_pembayaran_url',
     ];
+
+    protected function serializeDate(DateTimeInterface $date): string
+    {
+        return Carbon::instance($date)
+            ->timezone(config('app.timezone', 'Asia/Jakarta'))
+            ->format('d M Y H:i');
+    }
 
     public function division(): BelongsTo
     {
