@@ -38,17 +38,23 @@ class OrderIndexSortTest extends TestCase
         );
     }
 
-    public function test_orders_index_has_status_select(): void
+    public function test_orders_index_has_status_and_division_select(): void
     {
         $user = $this->userWithPermissions(['view-orders']);
         OrderStatus::query()->firstOrCreate(['name' => 'Pending'], ['color' => 'yellow']);
+        Division::query()->firstOrCreate(['nama' => 'Royal Ambulance']);
+        Division::query()->firstOrCreate(['nama' => 'Royal Towing']);
 
         $this->actingAs($user)
             ->get(route('orders.index'))
             ->assertOk()
             ->assertSee('id="order-status-filter"', false)
+            ->assertSee('id="order-division-filter"', false)
             ->assertSee('Semua status')
+            ->assertSee('Semua divisi')
             ->assertSee('Pending')
+            ->assertSee('Royal Ambulance')
+            ->assertSee('Royal Towing')
             ->assertSee('Download PDF')
             ->assertSee('Download Excel');
     }
@@ -95,6 +101,25 @@ class OrderIndexSortTest extends TestCase
         $this->assertNotContains($todayDone->id, $periodIds);
     }
 
+    public function test_orders_index_can_filter_by_division(): void
+    {
+        $user = $this->userWithPermissions(['view-orders']);
+        $ambulance = Division::query()->firstOrCreate(['nama' => 'Royal Ambulance']);
+        $towing = Division::query()->firstOrCreate(['nama' => 'Royal Towing']);
+
+        $ambulanceOrder = $this->makeOrder('RA.DIV.1', $user, null, $ambulance);
+        $towingOrder = $this->makeOrder('RT.DIV.1', $user, null, $towing);
+
+        $response = $this->actingAs($user)
+            ->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
+            ->getJson(route('orders.index', ['division' => 'Royal Towing']), $this->dataTablesQuery());
+
+        $response->assertOk();
+        $ids = collect($response->json('data'))->pluck('id')->all();
+        $this->assertContains($towingOrder->id, $ids);
+        $this->assertNotContains($ambulanceOrder->id, $ids);
+    }
+
     public function test_orders_pdf_and_excel_follow_status_filter(): void
     {
         $user = $this->userWithPermissions(['view-orders']);
@@ -112,6 +137,26 @@ class OrderIndexSortTest extends TestCase
         $excel->assertOk();
         $this->assertStringContainsString('.xlsx', (string) $excel->headers->get('content-disposition'));
         $this->assertStringContainsString('pesanan-waiting-semua', (string) $excel->headers->get('content-disposition'));
+    }
+
+    public function test_orders_pdf_and_excel_follow_division_filter(): void
+    {
+        $user = $this->userWithPermissions(['view-orders']);
+        $ambulance = Division::query()->firstOrCreate(['nama' => 'Royal Ambulance']);
+        $towing = Division::query()->firstOrCreate(['nama' => 'Royal Towing']);
+        $this->makeOrder('RA.EXPORT.1', $user, null, $ambulance);
+        $this->makeOrder('RT.EXPORT.1', $user, null, $towing);
+
+        $pdf = $this->actingAs($user)->get(route('orders.pdf', ['division' => 'Royal Towing']));
+        $pdf->assertOk();
+        $this->assertStringContainsString('pesanan-royal-towing-semua.pdf', (string) $pdf->headers->get('content-disposition'));
+
+        $excel = $this->actingAs($user)->get(route('orders.excel', [
+            'status' => 'Waiting',
+            'division' => 'Royal Ambulance',
+        ]));
+        $excel->assertOk();
+        $this->assertStringContainsString('pesanan-waiting-royal-ambulance-semua', (string) $excel->headers->get('content-disposition'));
     }
 
     public function test_user_without_view_orders_cannot_download_order_exports(): void
@@ -142,9 +187,13 @@ class OrderIndexSortTest extends TestCase
         return $user;
     }
 
-    private function makeOrder(string $orderNumber, ?User $creator = null, ?OrderStatus $status = null): Order
-    {
-        $division = Division::query()->firstOrCreate(['nama' => 'Royal Ambulance']);
+    private function makeOrder(
+        string $orderNumber,
+        ?User $creator = null,
+        ?OrderStatus $status = null,
+        ?Division $division = null
+    ): Order {
+        $division ??= Division::query()->firstOrCreate(['nama' => 'Royal Ambulance']);
         $status ??= OrderStatus::query()->firstOrCreate(['name' => 'Open'], ['color' => '#2563eb']);
 
         return Order::create([

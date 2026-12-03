@@ -21,6 +21,12 @@
             Status: Semua status
         @endif
         &nbsp;|&nbsp;
+        @if(!empty($divisionFilter))
+            Divisi: {{ $divisionFilter }}
+        @else
+            Divisi: Semua divisi
+        @endif
+        &nbsp;|&nbsp;
         Periode: {{ $periodLabel }}
         @if(!empty($customerPhone))
             &nbsp;|&nbsp; Nomor WA: {{ $customerPhone }}

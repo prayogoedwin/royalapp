@@ -13,20 +13,21 @@
         $orderFilterQuery = array_filter([
             'customer_phone' => $customerPhone ?: null,
             'status' => $statusFilter ?: null,
+            'division' => $divisionFilter ?: null,
             'all_time' => !empty($hasPeriodFilter) && !empty($allTime) ? 1 : null,
             'start_date' => !empty($hasPeriodFilter) && empty($allTime) ? ($startDate ?? null) : null,
             'end_date' => !empty($hasPeriodFilter) && empty($allTime) ? ($endDate ?? null) : null,
             'year' => !empty($hasPeriodFilter) && empty($allTime) ? ($year ?? null) : null,
             'month' => !empty($hasPeriodFilter) && empty($allTime) ? ($month ?? null) : null,
         ], fn ($value) => $value !== null && $value !== '');
-        $statusFormQuery = collect($orderFilterQuery)->except('status')->all();
+        $filterFormQuery = collect($orderFilterQuery)->except(['status', 'division'])->all();
     @endphp
 
     <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center">
         <div>
             <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100">Pesanan</h1>
             <p class="text-gray-600 dark:text-gray-400 mt-1">Kelola pesanan</p>
-            @if(!empty($customerPhone) || !empty($statusFilter) || !empty($hasPeriodFilter))
+            @if(!empty($customerPhone) || !empty($statusFilter) || !empty($divisionFilter) || !empty($hasPeriodFilter))
                 <p class="mt-2 text-sm text-blue-700 dark:text-blue-300">
                     @if(!empty($customerPhone))
                         {{ __('Filter nomor WA:') }} <span class="font-semibold">{{ $customerPhone }}</span>
@@ -34,8 +35,11 @@
                     @if(!empty($statusFilter))
                         <span class="{{ !empty($customerPhone) ? 'ml-3' : '' }}">{{ __('Status:') }} <span class="font-semibold">{{ $statusFilter }}</span></span>
                     @endif
+                    @if(!empty($divisionFilter))
+                        <span class="{{ (!empty($customerPhone) || !empty($statusFilter)) ? 'ml-3' : '' }}">{{ __('Divisi:') }} <span class="font-semibold">{{ $divisionFilter }}</span></span>
+                    @endif
                     @if(!empty($hasPeriodFilter))
-                        <span class="{{ (!empty($customerPhone) || !empty($statusFilter)) ? 'ml-3' : '' }}">{{ __('Periode:') }} <span class="font-semibold">{{ $periodLabel }}</span></span>
+                        <span class="{{ (!empty($customerPhone) || !empty($statusFilter) || !empty($divisionFilter)) ? 'ml-3' : '' }}">{{ __('Periode:') }} <span class="font-semibold">{{ $periodLabel }}</span></span>
                     @endif
                     <a href="{{ route('orders.index') }}" class="ml-2 underline">{{ __('Hapus filter') }}</a>
                 </p>
@@ -57,7 +61,7 @@
     </div>
 
     <form method="GET" action="{{ route('orders.index') }}" class="mb-4 bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
-        @foreach($statusFormQuery as $name => $value)
+        @foreach($filterFormQuery as $name => $value)
             <input type="hidden" name="{{ $name }}" value="{{ $value }}">
         @endforeach
         <div class="flex flex-col sm:flex-row sm:items-end gap-3">
@@ -72,6 +76,20 @@
                     <option value="">{{ __('Semua status') }}</option>
                     @foreach($orderStatuses as $orderStatus)
                         <option value="{{ $orderStatus->name }}" @selected(strcasecmp((string) $statusFilter, (string) $orderStatus->name) === 0)>{{ $orderStatus->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="order-division-filter" class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{{ __('Divisi') }}</label>
+                <select
+                    id="order-division-filter"
+                    name="division"
+                    onchange="this.form.submit()"
+                    class="px-3 py-2 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm min-w-[12rem]"
+                >
+                    <option value="">{{ __('Semua divisi') }}</option>
+                    @foreach($divisions as $division)
+                        <option value="{{ $division->nama }}" @selected(strcasecmp((string) $divisionFilter, (string) $division->nama) === 0)>{{ $division->nama }}</option>
                     @endforeach
                 </select>
             </div>

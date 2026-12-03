@@ -173,8 +173,10 @@ class OrderController extends Controller
         return view('orders.index', array_merge($filters['period']->viewData(), [
             'customerPhone' => $filters['customerPhone'],
             'statusFilter' => $filters['statusFilter'],
+            'divisionFilter' => $filters['divisionFilter'],
             'hasPeriodFilter' => $filters['hasPeriodFilter'],
             'orderStatuses' => OrderStatus::query()->orderBy('id')->get(['id', 'name']),
+            'divisions' => Division::query()->orderBy('nama')->get(['id', 'nama']),
         ]));
     }
 
@@ -189,6 +191,7 @@ class OrderController extends Controller
         $html = view('orders.pdf.index', [
             'orders' => $orders,
             'statusFilter' => $filters['statusFilter'],
+            'divisionFilter' => $filters['divisionFilter'],
             'customerPhone' => $filters['customerPhone'],
             'periodLabel' => $periodLabel,
         ])->render();
@@ -1010,6 +1013,7 @@ class OrderController extends Controller
      * @return array{
      *     customerPhone: string,
      *     statusFilter: string,
+     *     divisionFilter: string,
      *     hasPeriodFilter: bool,
      *     period: ReportPeriod
      * }
@@ -1019,6 +1023,7 @@ class OrderController extends Controller
         return [
             'customerPhone' => trim((string) $request->query('customer_phone', '')),
             'statusFilter' => trim((string) $request->query('status', '')),
+            'divisionFilter' => trim((string) $request->query('division', '')),
             'hasPeriodFilter' => ReportPeriod::requestHasExplicitFilter($request),
             'period' => ReportPeriod::fromRequest($request),
         ];
@@ -1028,6 +1033,7 @@ class OrderController extends Controller
      * @param  array{
      *     customerPhone: string,
      *     statusFilter: string,
+     *     divisionFilter: string,
      *     hasPeriodFilter: bool,
      *     period: ReportPeriod
      * }  $filters
@@ -1040,6 +1046,11 @@ class OrderController extends Controller
             ->when($filters['statusFilter'] !== '', function (Builder $query) use ($filters) {
                 $query->whereHas('orderStatus', function ($statuses) use ($filters): void {
                     $statuses->whereRaw('LOWER(name) = ?', [strtolower($filters['statusFilter'])]);
+                });
+            })
+            ->when($filters['divisionFilter'] !== '', function (Builder $query) use ($filters) {
+                $query->whereHas('division', function ($divisions) use ($filters): void {
+                    $divisions->whereRaw('LOWER(nama) = ?', [strtolower($filters['divisionFilter'])]);
                 });
             })
             ->when($filters['hasPeriodFilter'] && $filters['period']->bounds !== null, function (Builder $query) use ($filters) {
@@ -1056,6 +1067,7 @@ class OrderController extends Controller
      * @param  array{
      *     customerPhone: string,
      *     statusFilter: string,
+     *     divisionFilter: string,
      *     hasPeriodFilter: bool,
      *     period: ReportPeriod
      * }  $filters
@@ -1065,11 +1077,14 @@ class OrderController extends Controller
         $status = $filters['statusFilter'] !== ''
             ? Str::slug($filters['statusFilter']).'-'
             : '';
+        $division = $filters['divisionFilter'] !== ''
+            ? Str::slug($filters['divisionFilter']).'-'
+            : '';
         $period = $filters['hasPeriodFilter']
             ? $filters['period']->fileSuffix()
             : 'semua';
 
-        return 'pesanan-'.$status.$period.'.'.$extension;
+        return 'pesanan-'.$status.$division.$period.'.'.$extension;
     }
 
     private function storePaymentProof(Request $request, Order $order): void
