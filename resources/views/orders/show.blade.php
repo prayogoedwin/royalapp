@@ -137,6 +137,74 @@
                 </div>
             </div>
 
+            @if($order->orderAmbulance)
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+                    <div class="p-6">
+                        <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">Detail Ambulans</h2>
+                        <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Nama</dt>
+                                <dd class="text-base text-gray-900 dark:text-gray-100">{{ $order->orderAmbulance->patient_name ?: '-' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Kondisi Pasien</dt>
+                                <dd class="text-base text-gray-900 dark:text-gray-100">{{ $order->orderAmbulance->patient_condition ?: '-' }}</dd>
+                            </div>
+                            <div class="md:col-span-2">
+                                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Kebutuhan Medis</dt>
+                                <dd class="text-base text-gray-900 dark:text-gray-100 whitespace-pre-line">{{ $order->orderAmbulance->medical_needs ?: '-' }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            @endif
+
+            @if($order->orderTowing)
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+                    <div class="p-6">
+                        <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-4">Detail Towing</h2>
+                        <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Jenis Mobil</dt>
+                                <dd class="text-base text-gray-900 dark:text-gray-100">{{ $order->orderTowing->car_type ?: '-' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Kondisi Mobil</dt>
+                                <dd class="text-base text-gray-900 dark:text-gray-100">{{ $order->orderTowing->car_condition ?: '-' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Warna Mobil</dt>
+                                <dd class="text-base text-gray-900 dark:text-gray-100">{{ $order->orderTowing->car_color ?: '-' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Nopol</dt>
+                                <dd class="text-base text-gray-900 dark:text-gray-100">{{ $order->orderTowing->nopol ?: '-' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">No. Rangka</dt>
+                                <dd class="text-base text-gray-900 dark:text-gray-100">{{ $order->orderTowing->chassis_number ?: '-' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Nama Penerima</dt>
+                                <dd class="text-base text-gray-900 dark:text-gray-100">{{ $order->orderTowing->receiver_name ?: '-' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">No. HP Penerima</dt>
+                                <dd class="text-base text-gray-900 dark:text-gray-100">{{ $order->orderTowing->receiver_phone ?: '-' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Ketentuan Pembayaran</dt>
+                                <dd class="text-base text-gray-900 dark:text-gray-100 whitespace-pre-line">{{ $order->orderTowing->payment_requirement ?: '-' }}</dd>
+                            </div>
+                            <div class="md:col-span-2">
+                                <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Catatan</dt>
+                                <dd class="text-base text-gray-900 dark:text-gray-100 whitespace-pre-line">{{ $order->orderTowing->notes ?: '-' }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            @endif
+
             {{-- Order Report --}}
             <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
                 <div class="p-6">

@@ -85,19 +85,19 @@ class SuratJalanData
             'kode_unit' => static::dash($order->unit_code),
             'jenis_kendaraan' => static::jenisKendaraan($order, $unit, $isTowing),
             'merk_tipe' => static::jenisKendaraan($order, $unit, $isTowing),
-            'warna' => '-',
-            'no_rangka' => '-',
-            'nopol' => $unit?->nopol ?: static::dash($order->unit_code),
+            'warna' => static::dash($order->orderTowing?->car_color),
+            'no_rangka' => static::dash($order->orderTowing?->chassis_number),
+            'nopol' => static::nopol($order, $unit),
             'driver' => static::driverName($order),
             'asisten' => static::asistenName($order),
             'pengirim_nama' => static::dash($order->customer_name),
             'pengirim_telepon' => static::dash($order->customer_phone),
             'pengirim_alamat' => static::dash($order->pickup_address),
-            'penerima_nama' => '-',
+            'penerima_nama' => static::dash($order->orderTowing?->receiver_name),
             'penerima_telepon' => static::dash($order->orderTowing?->receiver_phone),
             'penerima_alamat' => static::dash($order->destination_address),
             'keterangan' => static::keterangan($order),
-            'catatan' => static::keterangan($order),
+            'catatan' => static::catatan($order),
             'pembayaran' => static::pembayaran($order),
             'perlengkapan' => static::perlengkapan(),
             'perlengkapan_kiri' => static::perlengkapanKolom()['kiri'],
@@ -262,6 +262,26 @@ class SuratJalanData
         return false;
     }
 
+    private static function nopol(Order $order, ?Unit $unit): string
+    {
+        $towingNopol = trim((string) $order->orderTowing?->nopol);
+        if ($towingNopol !== '') {
+            return $towingNopol;
+        }
+
+        return $unit?->nopol ?: static::dash($order->unit_code);
+    }
+
+    private static function catatan(Order $order): string
+    {
+        $towingNotes = trim((string) $order->orderTowing?->notes);
+        if ($towingNotes !== '') {
+            return $towingNotes;
+        }
+
+        return static::keterangan($order);
+    }
+
     private static function keterangan(Order $order): string
     {
         $parts = [];
@@ -270,8 +290,16 @@ class SuratJalanData
             $parts[] = (string) $order->notes;
         }
 
+        if (filled($order->orderTowing?->notes)) {
+            $parts[] = (string) $order->orderTowing->notes;
+        }
+
         if (filled($order->orderTowing?->car_condition)) {
             $parts[] = $order->orderTowing->car_condition;
+        }
+
+        if (filled($order->orderAmbulance?->patient_name)) {
+            $parts[] = 'Nama: '.$order->orderAmbulance->patient_name;
         }
 
         if (filled($order->orderAmbulance?->patient_condition)) {

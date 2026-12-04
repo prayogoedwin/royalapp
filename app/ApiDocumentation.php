@@ -81,6 +81,7 @@ use OpenApi\Attributes as OA;
             type: 'object',
             nullable: true,
             properties: [
+                new OA\Property(property: 'patient_name', type: 'string', nullable: true, example: 'Budi Santoso'),
                 new OA\Property(property: 'patient_condition', type: 'string', nullable: true, example: 'Lemah'),
                 new OA\Property(property: 'medical_needs', type: 'string', nullable: true, example: 'Kursi roda'),
             ]
@@ -92,6 +93,13 @@ use OpenApi\Attributes as OA;
             properties: [
                 new OA\Property(property: 'car_type', type: 'string', nullable: true, example: 'SUV'),
                 new OA\Property(property: 'car_condition', type: 'string', nullable: true, example: 'Mogok'),
+                new OA\Property(property: 'car_color', type: 'string', nullable: true, example: 'Hitam'),
+                new OA\Property(property: 'nopol', type: 'string', nullable: true, example: 'B 1234 XYZ'),
+                new OA\Property(property: 'chassis_number', type: 'string', nullable: true, example: 'MHKA1BA1PJK123456'),
+                new OA\Property(property: 'receiver_name', type: 'string', nullable: true, example: 'Andi Penerima'),
+                new OA\Property(property: 'receiver_phone', type: 'string', nullable: true, example: '0812999888'),
+                new OA\Property(property: 'payment_requirement', type: 'string', nullable: true, example: 'Bayar di tempat'),
+                new OA\Property(property: 'notes', type: 'string', nullable: true, example: 'Kunci di satpam'),
             ]
         ),
         new OA\Property(property: 'order_report', type: 'object', nullable: true),

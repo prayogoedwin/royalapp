@@ -271,14 +271,20 @@ class OrderController extends Controller
             'notes' => ['nullable', 'string'],
 
             // Ambulance specific
+            'patient_name' => ['nullable', 'string', 'max:255'],
             'patient_condition' => ['nullable', 'string'],
             'medical_needs' => ['nullable', 'string'],
 
             // Towing specific
             'car_type' => ['nullable', 'string'],
             'car_condition' => ['nullable', 'string'],
+            'car_color' => ['nullable', 'string', 'max:255'],
+            'nopol' => ['nullable', 'string', 'max:255'],
+            'chassis_number' => ['nullable', 'string', 'max:255'],
+            'receiver_name' => ['nullable', 'string', 'max:255'],
             'receiver_phone' => ['nullable', 'string'],
             'payment_requirement' => ['nullable', 'string'],
+            'towing_notes' => ['nullable', 'string'],
 
             // Crews (empty "Select Employee" rows are ignored)
             'crew_ids' => ['nullable', 'array'],
@@ -325,22 +331,18 @@ class OrderController extends Controller
                 'created_by' => auth()->id(),
             ]);
 
-            if ($division->nama === 'Royal Ambulance' && (! empty($validated['patient_condition']) || ! empty($validated['medical_needs']))) {
+            if ($division->nama === 'Royal Ambulance' && $this->hasAmbulanceDetails($validated)) {
                 OrderAmbulance::create([
                     'order_id' => $order->id,
-                    'patient_condition' => $validated['patient_condition'] ?? null,
-                    'medical_needs' => $validated['medical_needs'] ?? null,
+                    ...$this->ambulancePayload($validated),
                     'created_by' => auth()->id(),
                 ]);
             }
 
-            if ($division->nama === 'Royal Towing' && (! empty($validated['car_type']) || ! empty($validated['car_condition']))) {
+            if ($division->nama === 'Royal Towing' && $this->hasTowingDetails($validated)) {
                 OrderTowing::create([
                     'order_id' => $order->id,
-                    'car_type' => $validated['car_type'] ?? null,
-                    'car_condition' => $validated['car_condition'] ?? null,
-                    'receiver_phone' => $validated['receiver_phone'] ?? null,
-                    'payment_requirement' => $validated['payment_requirement'] ?? null,
+                    ...$this->towingPayload($validated),
                     'created_by' => auth()->id(),
                 ]);
             }
@@ -765,12 +767,18 @@ class OrderController extends Controller
             'payment_method' => ['nullable', 'in:'.implode(',', array_keys(OrderOptions::paymentMethods()))],
             'payment_status' => ['required', 'in:'.implode(',', array_keys(OrderOptions::paymentStatuses()))],
             'notes' => ['nullable', 'string'],
+            'patient_name' => ['nullable', 'string', 'max:255'],
             'patient_condition' => ['nullable', 'string'],
             'medical_needs' => ['nullable', 'string'],
             'car_type' => ['nullable', 'string'],
             'car_condition' => ['nullable', 'string'],
+            'car_color' => ['nullable', 'string', 'max:255'],
+            'nopol' => ['nullable', 'string', 'max:255'],
+            'chassis_number' => ['nullable', 'string', 'max:255'],
+            'receiver_name' => ['nullable', 'string', 'max:255'],
             'receiver_phone' => ['nullable', 'string'],
             'payment_requirement' => ['nullable', 'string'],
+            'towing_notes' => ['nullable', 'string'],
             'payment_proof' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:4096'],
         ]);
 
@@ -816,8 +824,7 @@ class OrderController extends Controller
                 OrderAmbulance::updateOrCreate(
                     ['order_id' => $order->id],
                     [
-                        'patient_condition' => $validated['patient_condition'] ?? null,
-                        'medical_needs' => $validated['medical_needs'] ?? null,
+                        ...$this->ambulancePayload($validated),
                         'updated_by' => auth()->id(),
                     ]
                 );
@@ -826,10 +833,7 @@ class OrderController extends Controller
                 OrderTowing::updateOrCreate(
                     ['order_id' => $order->id],
                     [
-                        'car_type' => $validated['car_type'] ?? null,
-                        'car_condition' => $validated['car_condition'] ?? null,
-                        'receiver_phone' => $validated['receiver_phone'] ?? null,
-                        'payment_requirement' => $validated['payment_requirement'] ?? null,
+                        ...$this->towingPayload($validated),
                         'updated_by' => auth()->id(),
                     ]
                 );
@@ -1094,5 +1098,79 @@ class OrderController extends Controller
         }
 
         $order->storePaymentProofFile($request->file('payment_proof'));
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array{
+     *     patient_name: ?string,
+     *     patient_condition: ?string,
+     *     medical_needs: ?string
+     * }
+     */
+    private function ambulancePayload(array $validated): array
+    {
+        return [
+            'patient_name' => $validated['patient_name'] ?? null,
+            'patient_condition' => $validated['patient_condition'] ?? null,
+            'medical_needs' => $validated['medical_needs'] ?? null,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array{
+     *     car_type: ?string,
+     *     car_condition: ?string,
+     *     car_color: ?string,
+     *     nopol: ?string,
+     *     chassis_number: ?string,
+     *     receiver_name: ?string,
+     *     receiver_phone: ?string,
+     *     payment_requirement: ?string,
+     *     notes: ?string
+     * }
+     */
+    private function towingPayload(array $validated): array
+    {
+        return [
+            'car_type' => $validated['car_type'] ?? null,
+            'car_condition' => $validated['car_condition'] ?? null,
+            'car_color' => $validated['car_color'] ?? null,
+            'nopol' => $validated['nopol'] ?? null,
+            'chassis_number' => $validated['chassis_number'] ?? null,
+            'receiver_name' => $validated['receiver_name'] ?? null,
+            'receiver_phone' => $validated['receiver_phone'] ?? null,
+            'payment_requirement' => $validated['payment_requirement'] ?? null,
+            'notes' => $validated['towing_notes'] ?? null,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    private function hasAmbulanceDetails(array $validated): bool
+    {
+        foreach ($this->ambulancePayload($validated) as $value) {
+            if (filled($value)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    private function hasTowingDetails(array $validated): bool
+    {
+        foreach ($this->towingPayload($validated) as $value) {
+            if (filled($value)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

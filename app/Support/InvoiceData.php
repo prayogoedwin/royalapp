@@ -157,9 +157,37 @@ class InvoiceData
     private static function itemDetails(Order $order, ?Unit $unit): array
     {
         $lines = [];
-        $nopol = trim((string) ($unit?->nopol ?: ''));
+
+        $patientName = trim((string) ($order->orderAmbulance?->patient_name ?: ''));
+        if ($patientName !== '') {
+            $lines[] = 'Nama: '.$patientName;
+        }
+
+        $towingNopol = trim((string) ($order->orderTowing?->nopol ?: ''));
+        $unitNopol = trim((string) ($unit?->nopol ?: ''));
+        $nopol = $towingNopol !== '' ? $towingNopol : $unitNopol;
         if ($nopol !== '') {
             $lines[] = $nopol;
+        }
+
+        $carColor = trim((string) ($order->orderTowing?->car_color ?: ''));
+        if ($carColor !== '') {
+            $lines[] = 'Warna: '.$carColor;
+        }
+
+        $chassis = trim((string) ($order->orderTowing?->chassis_number ?: ''));
+        if ($chassis !== '') {
+            $lines[] = 'No. rangka: '.$chassis;
+        }
+
+        $receiverName = trim((string) ($order->orderTowing?->receiver_name ?: ''));
+        if ($receiverName !== '') {
+            $lines[] = 'Penerima: '.$receiverName;
+        }
+
+        $towingNotes = trim((string) ($order->orderTowing?->notes ?: ''));
+        if ($towingNotes !== '') {
+            $lines[] = $towingNotes;
         }
 
         $pickup = trim((string) $order->pickup_address);
@@ -174,7 +202,14 @@ class InvoiceData
     private static function billToExtra(Order $order, ?Unit $unit, string $brand): ?string
     {
         if ($brand !== self::BRAND_TOWING) {
-            return null;
+            $patientName = trim((string) ($order->orderAmbulance?->patient_name ?: ''));
+
+            return $patientName !== '' ? $patientName : null;
+        }
+
+        $towingNopol = trim((string) ($order->orderTowing?->nopol ?: ''));
+        if ($towingNopol !== '') {
+            return $towingNopol;
         }
 
         $nopol = trim((string) ($unit?->nopol ?: ''));

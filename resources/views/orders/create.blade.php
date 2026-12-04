@@ -153,10 +153,14 @@
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
+                    <x-forms.input label="Nama" name="patient_name" type="text" value="{{ old('patient_name') }}" />
+                </div>
+
+                <div>
                     <x-forms.input label="Kondisi Pasien" name="patient_condition" type="text" value="{{ old('patient_condition') }}" />
                 </div>
                 
-                <div>
+                <div class="md:col-span-2">
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Kebutuhan Medis</label>
                     <textarea name="medical_needs" rows="3" class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">{{ old('medical_needs') }}</textarea>
                 </div>
@@ -175,6 +179,22 @@
                 <div>
                     <x-forms.input label="Kondisi Mobil" name="car_condition" type="text" value="{{ old('car_condition') }}" />
                 </div>
+
+                <div>
+                    <x-forms.input label="Warna Mobil" name="car_color" type="text" value="{{ old('car_color') }}" />
+                </div>
+
+                <div>
+                    <x-forms.input label="Nopol" name="nopol" type="text" value="{{ old('nopol') }}" />
+                </div>
+
+                <div>
+                    <x-forms.input label="No. Rangka" name="chassis_number" type="text" value="{{ old('chassis_number') }}" />
+                </div>
+
+                <div>
+                    <x-forms.input label="Nama Penerima" name="receiver_name" type="text" value="{{ old('receiver_name') }}" />
+                </div>
                 
                 <div>
                     <x-forms.input label="No. HP Penerima" name="receiver_phone" type="text" value="{{ old('receiver_phone') }}" />
@@ -183,6 +203,11 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Ketentuan Pembayaran</label>
                     <textarea name="payment_requirement" rows="3" class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">{{ old('payment_requirement') }}</textarea>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Catatan</label>
+                    <textarea name="towing_notes" rows="3" class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">{{ old('towing_notes') }}</textarea>
                 </div>
             </div>
         </div>

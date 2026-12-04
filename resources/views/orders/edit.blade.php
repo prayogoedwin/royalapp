@@ -175,38 +175,57 @@
                 <textarea name="notes" rows="3" class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">{{ old('notes', $order->notes) }}</textarea>
             </div>
 
-            @if($order->orderAmbulance)
+            @if(str_contains(strtolower((string) $order->division?->nama), 'ambulance'))
                 <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
                     <h3 class="text-md font-medium text-gray-800 dark:text-gray-100 mb-3">Ambulans</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Kondisi Pasien</label>
-                            <textarea name="patient_condition" rows="2" class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">{{ old('patient_condition', $order->orderAmbulance->patient_condition) }}</textarea>
+                            <x-forms.input label="Nama" name="patient_name" type="text" value="{{ old('patient_name', $order->orderAmbulance?->patient_name) }}" />
                         </div>
                         <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Kondisi Pasien</label>
+                            <textarea name="patient_condition" rows="2" class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">{{ old('patient_condition', $order->orderAmbulance?->patient_condition) }}</textarea>
+                        </div>
+                        <div class="md:col-span-2">
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Kebutuhan Medis</label>
-                            <textarea name="medical_needs" rows="2" class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">{{ old('medical_needs', $order->orderAmbulance->medical_needs) }}</textarea>
+                            <textarea name="medical_needs" rows="2" class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">{{ old('medical_needs', $order->orderAmbulance?->medical_needs) }}</textarea>
                         </div>
                     </div>
                 </div>
             @endif
 
-            @if($order->orderTowing)
+            @if(str_contains(strtolower((string) $order->division?->nama), 'towing') || str_contains(strtolower((string) $order->division?->nama), 'derek'))
                 <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
                     <h3 class="text-md font-medium text-gray-800 dark:text-gray-100 mb-3">Towing</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <x-forms.input label="Jenis Mobil" name="car_type" type="text" value="{{ old('car_type', $order->orderTowing->car_type) }}" />
+                            <x-forms.input label="Jenis Mobil" name="car_type" type="text" value="{{ old('car_type', $order->orderTowing?->car_type) }}" />
                         </div>
                         <div>
-                            <x-forms.input label="Kondisi Mobil" name="car_condition" type="text" value="{{ old('car_condition', $order->orderTowing->car_condition) }}" />
+                            <x-forms.input label="Kondisi Mobil" name="car_condition" type="text" value="{{ old('car_condition', $order->orderTowing?->car_condition) }}" />
                         </div>
                         <div>
-                            <x-forms.input label="No. HP Penerima" name="receiver_phone" type="text" value="{{ old('receiver_phone', $order->orderTowing->receiver_phone) }}" />
+                            <x-forms.input label="Warna Mobil" name="car_color" type="text" value="{{ old('car_color', $order->orderTowing?->car_color) }}" />
+                        </div>
+                        <div>
+                            <x-forms.input label="Nopol" name="nopol" type="text" value="{{ old('nopol', $order->orderTowing?->nopol) }}" />
+                        </div>
+                        <div>
+                            <x-forms.input label="No. Rangka" name="chassis_number" type="text" value="{{ old('chassis_number', $order->orderTowing?->chassis_number) }}" />
+                        </div>
+                        <div>
+                            <x-forms.input label="Nama Penerima" name="receiver_name" type="text" value="{{ old('receiver_name', $order->orderTowing?->receiver_name) }}" />
+                        </div>
+                        <div>
+                            <x-forms.input label="No. HP Penerima" name="receiver_phone" type="text" value="{{ old('receiver_phone', $order->orderTowing?->receiver_phone) }}" />
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Ketentuan Pembayaran</label>
-                            <textarea name="payment_requirement" rows="2" class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">{{ old('payment_requirement', $order->orderTowing->payment_requirement) }}</textarea>
+                            <textarea name="payment_requirement" rows="2" class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">{{ old('payment_requirement', $order->orderTowing?->payment_requirement) }}</textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Catatan</label>
+                            <textarea name="towing_notes" rows="2" class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">{{ old('towing_notes', $order->orderTowing?->notes) }}</textarea>
                         </div>
                     </div>
                 </div>

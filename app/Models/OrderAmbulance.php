@@ -12,6 +12,7 @@ class OrderAmbulance extends Model
 
     protected $fillable = [
         'order_id',
+        'patient_name',
         'patient_condition',
         'medical_needs',
         'created_by',
