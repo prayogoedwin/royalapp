@@ -143,7 +143,7 @@ class UserController extends Controller
      * @OA\Get(
      *     path="/api/stats/orders/total",
      *     tags={"Stats"},
-     *     summary="Count orders by user for every status (cached)",
+     *     summary="Count current-month orders by user for every status (cached)",
      *     security={{"sanctum":{}}},
      *
      *     @OA\Response(response=200, description="Success")
@@ -164,10 +164,18 @@ class UserController extends Controller
             ]);
         }
 
-        $cacheKey = "api:user:{$user->id}:order-counts:v3";
-        $counts = Cache::remember($cacheKey, now()->addMinutes(10), function () use ($employeeId) {
+        $timezone = (string) config('app.timezone', 'Asia/Jakarta');
+        $monthStart = now($timezone)->startOfMonth();
+        $monthEnd = now($timezone)->copy()->endOfMonth();
+        $cacheKey = 'api:user:'.$user->id.':order-counts:v4:'.$monthStart->format('Y-m');
+
+        $counts = Cache::remember($cacheKey, now()->addMinutes(10), function () use ($employeeId, $monthStart, $monthEnd) {
             $orders = Order::query()
-                ->whereHas('orderCrews', fn ($q) => $q->where('employee_id', $employeeId));
+                ->whereHas('orderCrews', fn ($q) => $q->where('employee_id', $employeeId))
+                ->whereRaw('COALESCE(pickup_datetime, created_at) BETWEEN ? AND ?', [
+                    $monthStart->format('Y-m-d H:i:s'),
+                    $monthEnd->format('Y-m-d H:i:s'),
+                ]);
 
             $counts = ['total_orders' => (clone $orders)->count()];
 

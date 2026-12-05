@@ -253,7 +253,7 @@ class ApiDocumentation
     )]
     public function updatePassword(): void {}
 
-    #[OA\Get(path: '/api/stats/orders/total', tags: ['Stats'], summary: 'Count orders by user for every status (cached)', security: [['sanctum' => []]], responses: [new OA\Response(response: 200, description: 'OK')])]
+    #[OA\Get(path: '/api/stats/orders/total', tags: ['Stats'], summary: 'Count current-month orders by user for every status (cached)', security: [['sanctum' => []]], responses: [new OA\Response(response: 200, description: 'OK')])]
     public function totalOrders(): void {}
 
     #[OA\Get(path: '/api/stats/tasks/total', tags: ['Stats'], summary: 'Count total and pending tasks by user', security: [['sanctum' => []]], responses: [new OA\Response(response: 200, description: 'OK')])]

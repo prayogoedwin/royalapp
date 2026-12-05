@@ -11,12 +11,20 @@ use App\Models\OrderStatus;
 use App\Models\Position;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class OrderStatsApiTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+
+        parent::tearDown();
+    }
 
     public function test_counts_waiting_and_done_orders_for_logged_in_crew(): void
     {
@@ -61,6 +69,36 @@ class OrderStatsApiTest extends TestCase
             ->assertJsonPath('data.ongoing_orders', 0)
             ->assertJsonPath('data.done_orders', 0)
             ->assertJsonPath('data.cancelled_orders', 0);
+    }
+
+    public function test_order_counts_only_include_current_month(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-05 10:00:00', 'Asia/Jakarta'));
+
+        [$user, $employee] = $this->makeEmployeeUser();
+        $done = $this->makeStatus('Done');
+
+        $thisMonth = $this->makeOrder($done, $employee);
+        $thisMonth->forceFill([
+            'pickup_datetime' => Carbon::parse('2026-12-03 11:00:00', 'Asia/Jakarta'),
+            'created_at' => Carbon::parse('2026-12-03 11:00:00', 'Asia/Jakarta'),
+        ])->save();
+
+        $lastMonth = $this->makeOrder($done, $employee);
+        $lastMonth->forceFill([
+            'pickup_datetime' => Carbon::parse('2026-11-20 09:00:00', 'Asia/Jakarta'),
+            'created_at' => Carbon::parse('2026-11-20 09:00:00', 'Asia/Jakarta'),
+        ])->save();
+
+        Sanctum::actingAs($user);
+
+        $this->getJson('/api/stats/orders/total')
+            ->assertOk()
+            ->assertJsonPath('data.total_orders', 1)
+            ->assertJsonPath('data.done_orders', 1)
+            ->assertJsonPath('data.pending_orders', 0);
+
+        Carbon::setTestNow();
     }
 
     public function test_lists_crew_orders_newest_first(): void
